@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "lmstudio/qwen/qwen3.6-35b-a3b",
+  "provider": {
+    "lmstudio": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LM Studio (local)",
+      "options": {
+        "baseURL": "http://host.docker.internal:1234/v1"
+      },
+      "models": {
+        "qwen/qwen3-vl-8b": {},
+        "qwen/qwen3-coder-30b": {},
+        "qwen/qwen3.6-35b-a3b": {}
+      }
+    }
+  }
+}
