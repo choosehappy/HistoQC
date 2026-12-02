@@ -1,3 +1,4 @@
+"""Intensity-based image thresholding."""
 import logging
 import os
 import numpy as np
@@ -14,6 +15,33 @@ import matplotlib.pyplot as plt
 
 
 def getIntensityThresholdOtsu(s, params):
+    """Create an intensity mask using a global or local Otsu threshold.
+
+    TSV columns:
+      - ``<name>``: One column named by ``name``.
+        Fraction of the remaining tissue mask removed by this step under the
+        default ``mask_statistics`` (see :mod:`histoqc.BasicModule` for the other
+        modes).
+        The mask keeps pixels darker than the Otsu threshold (brighter ones when
+        ``invert`` is true).
+
+    Args:
+        s: Slide state containing the image and working tissue mask.
+        params: Operation configuration options:
+
+            - ``name`` (str): Name of the output mask. Defaults to ``classTask``.
+            - ``local`` (bool): Whether to use local Otsu thresholding. Defaults to
+              ``False``.
+            - ``radius`` (float): Radius of the neighborhood used for local
+              thresholding. Defaults to 15.
+            - ``invert`` (bool): Whether to invert the threshold mask. Defaults to
+              ``False``.
+            - ``mask_statistics`` (str): Statistics mode for the remaining mask.
+              Defaults to the slide-wide setting.
+
+    Returns:
+        None.
+    """
     logging.info(f"{s['filename']} - \tLightDarkModule.getIntensityThresholdOtsu")
     name = params.get("name", "classTask")    
     local = strtobool(params.get("local", "False"))
@@ -52,6 +80,47 @@ def getIntensityThresholdOtsu(s, params):
 
 
 def getIntensityThresholdPercent(s, params):
+    """Create an intensity mask using user-supplied intensity and variance bounds.
+
+    TSV columns:
+      - ``<name>``: One column named by ``name``. The shipped configurations use
+        ``dark`` (their ``darktissue`` sections), ``bright`` (``config.ini``) and
+        ``nonwhite`` (``config_clinical.ini``, ``config_first.ini``,
+        ``config_light.ini``).
+        Fraction of the remaining tissue mask removed by this step under the
+        default ``mask_statistics`` (see :mod:`histoqc.BasicModule` for the other
+        modes).
+        The mask keeps pixels whose grayscale lies strictly between
+        ``lower_threshold`` and ``upper_threshold`` and whose per-pixel RGB standard
+        deviation lies strictly between ``lower_std`` and ``upper_std`` (the
+        complement when ``invert`` is true).
+
+    Args:
+        s: Slide state containing the image and working tissue mask.
+        params: Operation configuration options:
+
+            - ``name`` (str): Name of the output mask. Defaults to ``classTask``.
+            - ``lower_threshold`` (float): Lower grayscale intensity bound. Defaults
+              to negative infinity.
+            - ``upper_threshold`` (float): Upper grayscale intensity bound. Defaults
+              to positive infinity. the example configuration uses 0.15 for the dark-tissue
+              mask and 0.82/0.94 for the bubble mask.
+            - ``lower_std`` (float): Lower bound on per-pixel channel standard
+              deviation. Defaults to negative infinity; the example configuration uses 10
+              for its tissue mask.
+            - ``upper_std`` (float): Upper bound on per-pixel channel standard
+              deviation. Defaults to positive infinity. ``upper_var`` is an
+              accepted alias. The ``upper_variance`` key used in the
+              the example configuration bubble section is not read by this function.
+            - ``invert`` (bool): Whether to invert the resulting mask. Defaults to
+              ``False``; the example configuration enables it for the dark-tissue and
+              bubble masks.
+            - ``mask_statistics`` (str): Statistics mode for the remaining mask.
+              Defaults to the slide-wide setting.
+
+    Returns:
+        None.
+    """
     name = params.get("name", "classTask")
     logging.info(f"{s['filename']} - \tLightDarkModule.getIntensityThresholdPercent:\t {name}")
 
@@ -103,6 +172,29 @@ def getIntensityThresholdPercent(s, params):
 
 
 def removeBrightestPixels(s, params):
+    """Threshold grayscale at the darkest pixel of the brightest of three k-means clusters.
+
+    TSV columns:
+      - ``brightestPixels``:
+        Fraction of the remaining tissue mask removed by this step under the
+        default ``mask_statistics`` (see :mod:`histoqc.BasicModule` for the other
+        modes).
+
+    With ``invert`` false (the default) the mask keeps only pixels brighter than that
+    point; set ``invert`` to remove them instead. This operation has no section in the
+    example configuration.
+
+    Args:
+        s: Slide state containing the image and working tissue mask.
+        params: Operation configuration options:
+
+            - ``invert`` (bool): Whether to invert the mask. Defaults to ``False``.
+            - ``mask_statistics`` (str): Statistics mode for the remaining mask.
+              Defaults to the slide-wide setting.
+
+    Returns:
+        None.
+    """
     logging.info(f"{s['filename']} - \tLightDarkModule.removeBrightestPixels")
 
     # lower_thresh = float(params.get("lower_threshold", -float("inf")))
@@ -144,6 +236,35 @@ def removeBrightestPixels(s, params):
 
 
 def minimumPixelIntensityNeighborhoodFiltering(s,params):
+    """Remove areas with no dark pixel nearby, using a neighbourhood minimum filter.
+
+    TSV columns:
+      - ``brightestPixels``:
+        Fraction of the remaining tissue mask removed by this step under the
+        default ``mask_statistics`` (see :mod:`histoqc.BasicModule` for the other
+        modes).
+
+    Grayscale is scaled to 0 to 255 and replaced by its minimum over a disk; pixels
+    whose neighbourhood minimum exceeds ``upper_threshold`` are bright everywhere
+    around them (mainly glass). With ``invert`` true (the default) they are removed.
+
+    Args:
+        s: Slide state containing the image and working tissue mask.
+        params: Operation configuration options:
+
+            - ``disk_size`` (int): Radius of the disk for the minimum filter.
+              Defaults to 10000; the example configuration sets this to 5.
+            - ``upper_threshold`` (int): Neighbourhood-minimum threshold on the 0 to
+              255 scale. Defaults to 200; the example configuration sets this to 210.
+            - ``invert`` (bool): Whether to remove (true) or keep (false) the pixels
+              above the threshold. Defaults to ``True``; the example configuration
+              sets this to ``True``.
+            - ``mask_statistics`` (str): Statistics mode for the remaining mask.
+              Defaults to the slide-wide setting.
+
+    Returns:
+        None.
+    """
     logging.info(f"{s['filename']} - \tLightDarkModule.minimumPixelNeighborhoodFiltering")
     disk_size = int(params.get("disk_size", 10000))
     threshold = int(params.get("upper_threshold", 200))

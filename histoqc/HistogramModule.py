@@ -1,3 +1,4 @@
+"""Image analysis using RGB histograms."""
 import logging
 import os
 import numpy as np
@@ -9,6 +10,20 @@ global_holder = {} #this holds a local copy of the histograms of the template im
 
 
 def getHistogram(s, params):
+    """Save an RGB histogram image for the slide.
+
+    Args:
+        s: Slide state containing the image and working tissue mask.
+        params: Operation configuration options:
+
+            - ``limit_to_mask`` (bool): Whether to include only pixels in the working
+              mask. Defaults to ``True``; the example configuration sets this to ``True``.
+            - ``bins`` (int): Number of histogram bins. Defaults to 20;
+              the example configuration sets this to 20.
+
+    Returns:
+        None.
+    """
     logging.info(f"{s['filename']} - \tgetHistogram")
     limit_to_mask = strtobool(params.get("limit_to_mask", True))
     bins = int(params.get("bins", 20))
@@ -44,6 +59,33 @@ def computeHistogram(img, bins, mask=-1):
 
 
 def compareToTemplates(s, params):
+    """Compare the slide's RGB histogram with histograms from template images.
+
+    TSV columns:
+      - ``<template>_MSE_hist``: One column per template, named after the template
+        file without its extension (``template1_MSE_hist``, ``template2_MSE_hist``,
+        ``template3_MSE_hist`` and ``template4_MSE_hist`` in the example
+        configuration). The value is the sum, over ``bins`` bins and
+        3 channels, of squared differences between density-normalised per-channel
+        histograms (range 0 to 255) of the slide's selected pixels and of the whole
+        template image. It is a sum rather than a mean; 0 means identical. If the
+        tissue mask is empty the slide histogram is taken as all zeros and a warning
+        is written.
+
+    Args:
+        s: Slide state containing the image and working tissue mask.
+        params: Operation configuration options:
+
+            - ``limit_to_mask`` (bool): Whether to compare only pixels in the working
+              mask. Defaults to ``True``; the example configuration sets this to ``True``.
+            - ``bins`` (int): Number of histogram bins. Defaults to 20;
+              the example configuration sets this to 20.
+            - ``templates`` (str): Newline-separated paths to template images.
+              Required; the example configuration lists four template image paths.
+
+    Returns:
+        None.
+    """
     logging.info(f"{s['filename']} - \tcompareToTemplates")
     bins = int(params.get("bins", 20))
     limit_to_mask = strtobool(params.get("limit_to_mask", True))

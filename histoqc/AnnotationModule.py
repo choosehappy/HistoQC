@@ -1,3 +1,4 @@
+"""Masking based on slide annotations."""
 import logging
 from typing import List, Tuple
 from histoqc.BaseImage import printMaskHelper
@@ -74,6 +75,34 @@ def getParams(s, params):
 
 
 def saveAnnotationMask(s, params):
+    """Load an annotation file and restrict processing to its regions of interest.
+
+    TSV columns:
+      - ``getAnnotationMask``:
+        Fraction of the remaining tissue mask removed by this step under the
+        default ``mask_statistics`` (see :mod:`histoqc.BasicModule` for the other
+        modes).
+        Removed pixels lie outside the supplied annotations. The column is not
+        written when the slide's annotation file is missing or its format is
+        unsupported, so in a mixed batch those rows have one column fewer than the
+        header (a warning is recorded).
+
+    Args:
+        s: Slide state containing slide metadata and the working tissue mask.
+        params: Operation configuration options:
+
+            - ``format`` (str): Annotation file format. Defaults to ``"xml"``.
+            - ``file_path`` (str): Directory containing the annotation file.
+              Defaults to the slide's input directory.
+            - ``suffix`` (str): Optional suffix added to the slide stem when
+              constructing the annotation filename. Defaults to an empty
+              string.
+            - ``mask_statistics`` (str): Statistics mode for the resulting mask.
+              Defaults to the slide-wide setting.
+
+    Returns:
+        None.
+    """
     logging.info(f"{s['filename']} - \tgetAnnotationMask")
 
     (ann_format, file_path, suffix) = getParams(s, params)
