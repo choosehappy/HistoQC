@@ -46,8 +46,8 @@ def roiWise(s, params):
 
             - ``name`` (str): Name used for the recorded result. Defaults to
               ``classTask``.
-            - ``level`` (int): OpenSlide level used for region processing. Defaults
-              to 1.
+            - ``level`` (int): Pyramid level whose dimensions determine region-grid
+              strides. Defaults to 1; image regions are always read at level 1.
             - ``win_size`` (int): Size of each processed region. Defaults to 2048.
             - ``area_threshold`` (int): Optional minimum size for retained objects.
               If omitted or empty, no additional size filtering is applied.
