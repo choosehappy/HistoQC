@@ -104,10 +104,11 @@ def removeFatlikeTissue(s, params):
         Fraction of the remaining tissue mask removed by this step under the
         default ``mask_statistics`` (see :mod:`histoqc.BasicModule` for the other
         modes).
-      - ``fatlike_tissue_removed_num_regions``: Number of connected regions removed (0 if none).
-      - ``fatlike_tissue_removed_mean_area``: Mean area of those regions, in pixels at
-        ``image_work_size``.
-      - ``fatlike_tissue_removed_max_area``: Area of the largest of those regions.
+      - ``fatlike_tissue_removed_num_regions``: Number of connected regions in the
+        detected fat-like cluster mask (0 if none), including non-tissue pixels.
+      - ``fatlike_tissue_removed_mean_area``: Mean area of those clusters, in pixels at
+        ``image_work_size``, rather than the area of tissue removed.
+      - ``fatlike_tissue_removed_max_area``: Area of the largest such cluster.
 
     Holes smaller than ``fat_cell_size`` pixels are found and dilated with a
     ``kernel_size`` square; where the dilated holes merge into clusters larger than
