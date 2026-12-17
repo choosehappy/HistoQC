@@ -9,6 +9,7 @@ Module Reference
    histoqc.BasicModule
    histoqc.BlurDetectionModule
    histoqc.BrightContrastModule
+   histoqc.BubbleRegionByRegion
    histoqc.ClassificationModule
    histoqc.DeconvolutionModule
    histoqc.HistogramModule
