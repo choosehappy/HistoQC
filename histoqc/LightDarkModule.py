@@ -24,6 +24,7 @@ def getIntensityThresholdOtsu(s, params):
     img = color.rgb2gray(img)
 
     if local:
+        img = img_as_ubyte(img)
         thresh = rank.otsu(img, selem)
     else:
         thresh = threshold_otsu(img)
