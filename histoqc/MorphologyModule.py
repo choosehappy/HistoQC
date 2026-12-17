@@ -57,6 +57,9 @@ def removeSmallObjects(s, params):
     #     area_mean = areas.mean()
     # else:
     #     nobj = area_max = area_mean = 0
+    # TODO: These region stats are computed on the removed mask (img_small), not on
+    # img_mask_use. They should be limited to the mask region in a future PR.
+    # See https://github.com/choosehappy/HistoQC/pull/340#discussion_r4950758100
     stats = getMaskRegionsStats(img_small)
 
 
@@ -151,14 +154,10 @@ def removeFatlikeTissue(s, params):
     prev_mask = s["img_mask_use"]
     s["img_mask_use"] = prev_mask & ~mask_fat
 
-    # rps = measure.regionprops(morphology.label(mask_fat))
-    # if rps:
-    #     areas = np.asarray([rp.area for rp in rps])
-    #     nobj = len(rps)
-    #     area_max = areas.max()
-    #     area_mean = areas.mean()
-    # else:
-    #     nobj = area_max = area_mean = 0
+    # TODO: These region stats are computed on mask_fat, which extends beyond the
+    # original img_mask_use due to dilation. They should be limited to the mask
+    # region in a future PR.
+    # See https://github.com/choosehappy/HistoQC/pull/340#discussion_r4950758100
     stats = getMaskRegionsStats(mask_fat)
 
     # s.addToPrintList("fatlike_tissue_removed_num_regions", str(nobj))
@@ -217,14 +216,9 @@ def fillSmallHoles(s, params):
     prev_mask = s["img_mask_use"]
     s["img_mask_use"] = img_reduced
 
-    # rps = measure.regionprops(morphology.label(img_small))
-    # if rps:
-    #     areas = np.asarray([rp.area for rp in rps])
-    #     nobj = len(rps)
-    #     area_max = areas.max()
-    #     area_mean = areas.mean()
-    # else:
-    #     nobj = area_max = area_mean = 0
+    # TODO: These region stats are computed on img_small (filled holes), not on
+    # img_mask_use. They should be limited to the mask region in a future PR.
+    # See https://github.com/choosehappy/HistoQC/pull/340#discussion_r4950758100
     stats = getMaskRegionsStats(img_small)
 
     # s.addToPrintList("small_tissue_filled_num_regions", str(nobj))
