@@ -1,3 +1,4 @@
+"""Detection of blurry regions in slide images."""
 import logging
 import os
 
@@ -17,6 +18,38 @@ import matplotlib.pyplot as plt
 
 
 def identifyBlurryRegions(s, params):
+    """Identify likely blurry regions using a Laplacian-based measure.
+
+    TSV columns:
+      - ``blurry_removed_percent``:
+        Fraction of the remaining tissue mask removed by this step under the
+        default ``mask_statistics`` (see :mod:`histoqc.BasicModule` for the other
+        modes).
+        Removed pixels are those where the Gaussian-smoothed absolute Laplacian of
+        grayscale is at or below ``blur_threshold``.
+      - ``blurry_removed_num_regions``: Number of connected regions removed (0 if none).
+      - ``blurry_removed_mean_area``: Mean area of those regions, in pixels at
+        ``image_work_size``.
+      - ``blurry_removed_max_area``: Area of the largest of those regions.
+
+    Args:
+        s: Slide state containing the image and working tissue mask.
+        params: Operation configuration options:
+
+            - ``image_work_size`` (str): Image size used for blur detection. Defaults
+              to ``2.5x``; the example configuration sets this to ``2.5x``.
+            - ``blur_radius`` (int): Gaussian smoothing radius applied to the
+              Laplacian response. Defaults to 7; the example configuration sets this to
+              100.
+            - ``blur_threshold`` (float): Laplacian-response threshold for
+              identifying blurry regions. Defaults to 0.1; the example configuration sets
+              this to 0.15.
+            - ``mask_statistics`` (str): Statistics mode used when recording the
+              remaining mask percentage. Defaults to the slide-wide setting.
+
+    Returns:
+        None.
+    """
     logging.info(f"{s['filename']} - \tidentifyBlurryRegions")
 
     blur_radius = int(params.get("blur_radius", 7))

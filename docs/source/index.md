@@ -11,5 +11,7 @@ installation
 running_histoqc
 configuring_histoqc
 viewing_results
+modules/index
+
 wiki/index
 ```
