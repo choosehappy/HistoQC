@@ -28,7 +28,8 @@ def binaryMask2Geojson(s, mask):
 
     # convert binary mask to contours
     # contours = measure.find_contours(mask)
-    contours, hierarchy = cv2.findContours(img_as_ubyte(mask), cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+    # RETR_CCOMP puts every tissue piece at the top level, also one inside a hole of another piece
+    contours, hierarchy = cv2.findContours(img_as_ubyte(mask), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
     children = [[] for i in range(len(contours))]
     for i, cnt in enumerate(contours):
         # first_child_idx = hier[0, i, 2]
